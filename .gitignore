@@ -1,0 +1,31 @@
+# Android / Gradle
+.gradle/
+.gradle-home/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing — never commit
+*.keystore
+*.jks
+tools/keystore.pass
+keystore.properties
+
+# Local toolchain (downloaded separately, see README)
+tools/
+
+# Secrets / personal
+.env
+*.env
+*.apk
+*.aab
+*.idsig
+
+# OS
+.DS_Store
+Thumbs.db

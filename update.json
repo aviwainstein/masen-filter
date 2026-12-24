@@ -1,0 +1,8 @@
+{
+  "versionCode": 8,
+  "versionName": "1.6",
+  "apkUrl": "https://github.com/aviwainstein/masen-filter/releases/download/v1.6/masen-filter-v1.6.apk",
+  "sha256": "5c60be26f02c450d2b0f144740ab313e27a2e8ac655a01b3d7bd8a023bb1bd85",
+  "notes": "מנגנון עדכון בתוך האפליקציה, הגנת הסרה, שחזור חשבון מנהל, פטור סוללה והתראת נפילה.",
+  "security": false
+}
