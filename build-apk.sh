@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Manual APK build (Gradle daemon cannot use localhost in this sandbox).
-# Equivalent pipeline: aapt2 -> kotlinc -> d8 -> zipalign -> apksigner (debug key).
+# Equivalent pipeline: aapt2 -> kotlinc -> d8 -> zipalign -> apksigner (release key, CN=Avi Wainstein).
 set -euo pipefail
 cd "$(dirname "$0")"
 export JAVA_HOME="$PWD/tools/jdk"
@@ -19,7 +19,7 @@ echo "== aapt2 compile/link =="
   --manifest app/src/main/AndroidManifest.xml \
   -A app/src/main/assets \
   --java "$OUT/gen" \
-  --version-code 8 --version-name 1.6 --min-sdk-version 26 --target-sdk-version 34 \
+  --version-code 9 --version-name 1.7 --min-sdk-version 26 --target-sdk-version 34 \
   "$OUT/res.zip"
 
 echo "== kotlinc =="
@@ -49,18 +49,16 @@ cp "$OUT/app-unsigned.apk" "$OUT/app-with-dex.apk"
 (cd "$OUT/dex" && zip -q "$OUT/app-with-dex.apk" classes.dex)
 "$BT/zipalign" -f 4 "$OUT/app-with-dex.apk" "$OUT/app-aligned.apk"
 
-# Keystore password: from env MASEN_KEYSTORE_PASS or local tools/keystore.pass (never committed).
-KS_PASS="${MASEN_KEYSTORE_PASS:-}"
-if [ -z "$KS_PASS" ] && [ -f "$PWD/tools/keystore.pass" ]; then KS_PASS="$(cat "$PWD/tools/keystore.pass")"; fi
-if [ -z "$KS_PASS" ]; then echo "Set MASEN_KEYSTORE_PASS or create tools/keystore.pass" >&2; exit 1; fi
-
-if [ ! -f "$PWD/tools/debug.keystore" ]; then
-  keytool -genkeypair -keystore "$PWD/tools/debug.keystore" -storepass "$KS_PASS" -keypass "$KS_PASS" \
-    -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-    -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+# Release signing ONLY (CN=Avi Wainstein). Password: env MASEN_RELEASE_KEYSTORE_PASS
+# or local tools/release-keystore.pass (never committed). The keystore itself is never committed.
+KS_PASS="${MASEN_RELEASE_KEYSTORE_PASS:-}"
+if [ -z "$KS_PASS" ] && [ -f "$PWD/tools/release-keystore.pass" ]; then KS_PASS="$(cat "$PWD/tools/release-keystore.pass")"; fi
+if [ -z "$KS_PASS" ]; then echo "Set MASEN_RELEASE_KEYSTORE_PASS or create tools/release-keystore.pass" >&2; exit 1; fi
+if [ ! -f "$PWD/tools/release.keystore" ]; then
+  echo "Missing tools/release.keystore — refusing to sign with any other key." >&2; exit 1
 fi
-mkdir -p "$PWD/app/build/outputs/apk/debug"
-"$BT/apksigner" sign --ks "$PWD/tools/debug.keystore" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
-  --out "$PWD/app/build/outputs/apk/debug/app-debug.apk" "$OUT/app-aligned.apk"
-"$BT/apksigner" verify --verbose "$PWD/app/build/outputs/apk/debug/app-debug.apk" | head -3
-ls -lh "$PWD/app/build/outputs/apk/debug/app-debug.apk"
+mkdir -p "$PWD/app/build/outputs/apk/release"
+"$BT/apksigner" sign --ks "$PWD/tools/release.keystore" --ks-key-alias masen --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
+  --out "$PWD/app/build/outputs/apk/release/app-release.apk" "$OUT/app-aligned.apk"
+"$BT/apksigner" verify --verbose --print-certs "$PWD/app/build/outputs/apk/release/app-release.apk" | head -8
+ls -lh "$PWD/app/build/outputs/apk/release/app-release.apk"

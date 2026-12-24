@@ -33,7 +33,7 @@
 דרישות: JDK 17, Android SDK (platform 34, build-tools 34), Kotlin 1.9.24.
 
 - עם Gradle: `./gradlew assembleDebug` (או פתיחה ב־Android Studio).
-- בלי Gradle: `./build-apk.sh` — סקריפט בנייה ידני (aapt2 ← kotlinc ← d8 ← zipalign ← apksigner) שמצפה לכלים תחת `tools/` (JDK, Android SDK, kotlinc, junit). סיסמת מפתח החתימה נקראת ממשתנה הסביבה `MASEN_KEYSTORE_PASS` או מקובץ מקומי `tools/keystore.pass` — שניהם לא נכנסים לריפו.
+- בלי Gradle: `./build-apk.sh` — סקריפט בנייה ידני (aapt2 ← kotlinc ← d8 ← zipalign ← apksigner) שמצפה לכלים תחת `tools/` (JDK, Android SDK, kotlinc, junit). סיסמת מפתח החתימה נקראת ממשתנה הסביבה `MASEN_RELEASE_KEYSTORE_PASS` או מקובץ מקומי `tools/release-keystore.pass` — שניהם לא נכנסים לריפו.
 
 שימו לב: עדכון אפליקציה מותקנת חייב להיות חתום באותו מפתח כמו הגרסה המותקנת, אחרת אנדרואיד יסרב לעדכן.
 

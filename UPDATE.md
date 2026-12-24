@@ -19,7 +19,7 @@ https://raw.githubusercontent.com/aviwainstein/masen-filter/main/update.json
 
 1. תקן את הקוד והעלה `versionCode` (מספר שלם גדול מהקודם) ו־`versionName`
    גם ב־`app/build.gradle` וגם ב־`build-apk.sh`.
-2. בנה: `./build-apk.sh` — **חובה באותו מפתח חתימה** (`tools/debug.keystore`).
+2. בנה: `./build-apk.sh` — **חובה באותו מפתח חתימה** (`tools/release.keystore (CN=Avi Wainstein, alias masen)`).
    אנדרואיד מסרב לעדכן אפליקציה בגרסה שחתומה במפתח אחר.
 3. חשב את טביעת האצבע של קובץ ה־APK:
 
