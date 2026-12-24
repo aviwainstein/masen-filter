@@ -33,9 +33,9 @@ https://raw.githubusercontent.com/aviwainstein/masen-filter/main/update.json
 
    ```json
    {
-     "versionCode": 9,
-     "versionName": "1.7",
-     "apkUrl": "https://github.com/aviwainstein/masen-filter/releases/download/v1.7/masen-filter-v1.7.apk",
+     "versionCode": 10,
+     "versionName": "1.8",
+     "apkUrl": "https://github.com/aviwainstein/masen-filter/releases/download/v1.8/masen-filter-v1.8.apk",
      "sha256": "הטביעה מהשלב הקודם, 64 תווי hex",
      "notes": "תיקון חולשת אבטחה בספריית X. מומלץ לעדכן.",
      "minSupportedVersionCode": 8,

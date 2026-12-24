@@ -92,11 +92,14 @@ class BlockedSiteActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val domain = intent.getStringExtra("blocked_domain") ?: ""
+        val heading = intent.getStringExtra("blocked_heading") ?: "אתר זה חסום"
+        val sub = intent.getStringExtra("blocked_sub")
+            ?: "האתר נחסם על ידי הגדרות הסינון של מנהל המכשיר."
         setContentView(
             blockedLayout(
                 this,
-                heading = "אתר זה חסום",
-                sub = "האתר נחסם על ידי הגדרות הסינון של מנהל המכשיר.",
+                heading = heading,
+                sub = sub,
                 detail = domain.ifBlank { null }
             ) { goHome(this) }
         )
@@ -127,9 +130,10 @@ class BrowserBlockService : AccessibilityService() {
         event ?: return
         val pkg = event.packageName?.toString() ?: return
         if (pkg == packageName) return
-        // Guard the system Device Admin deactivation screen while uninstall
-        // protection is on (independent of whether filtering is running).
-        if (maybeGuardDeviceAdminScreen(event, pkg)) return
+        // Guard system-settings screens that can disable Masen's
+        // protections (app info, VPN, accessibility, usage access, Device
+        // Admin, battery, Private DNS, install-unknown-apps).
+        if (maybeGuardSettingsScreen(event, pkg)) return
         if (!Prefs.isFilterOn(this)) return
         val ids = URL_BAR_IDS[pkg] ?: return
         val root = rootInActiveWindow ?: return
@@ -145,6 +149,11 @@ class BrowserBlockService : AccessibilityService() {
             if (urlText != null) break
         }
         if (urlText == null) urlText = findUrlBarFallback(root)
+
+        // Search-word filtering: explicit sexual terms in any language are
+        // blocked, and ambiguous terms are blocked on image/video results.
+        if (maybeBlockSearchWords(root, urlText)) return
+
         val domain = extractDomainFromAddressBar(urlText) ?: return
         if (!lists.isBlocked(domain)) return
 
@@ -152,64 +161,179 @@ class BrowserBlockService : AccessibilityService() {
         if (domain == lastDomain && now - lastShownAt < 5000) return
         lastDomain = domain
         lastShownAt = now
+        showBlockedPage(domain, "אתר זה חסום",
+            "האתר נחסם על ידי הגדרות הסינון של מנהל המכשיר.")
+    }
+
+    private fun showBlockedPage(detail: String?, heading: String, sub: String) {
         val intent = Intent(this, BlockedSiteActivity::class.java).apply {
             addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or
                     Intent.FLAG_ACTIVITY_SINGLE_TOP
             )
-            putExtra("blocked_domain", domain)
+            putExtra("blocked_domain", detail ?: "")
+            putExtra("blocked_heading", heading)
+            putExtra("blocked_sub", sub)
         }
         try { startActivity(intent) } catch (e: Exception) { /* overlay permission may be missing */ }
     }
 
-    private var lastAdminGuardAt = 0L
+    private var lastSettingsGuardAt = 0L
 
     /**
-     * If the system Device Admin screen for THIS app is showing while
+     * If a protected system-settings screen is showing while filtering or
      * uninstall protection is active, send the user home and show the
-     * designed blocked page. Narrow on purpose: settings package + a
-     * DeviceAdmin activity class + our app name on screen, so normal
-     * settings navigation is untouched. The admin can still enable/disable
-     * protection from inside the app: that opens a short allow-window.
+     * designed blocked page. Detection is narrow (see
+     * [isProtectedSettingsScreen]) so normal settings navigation is
+     * untouched. A recently logged-in admin gets a short allow-window.
      * Returns true if the event was handled here.
      */
-    private fun maybeGuardDeviceAdminScreen(event: AccessibilityEvent, pkg: String): Boolean {
-        if (pkg != "com.android.settings" && !pkg.startsWith("com.miui.")) return false
-        val cls = event.className?.toString() ?: return false
-        if (!cls.contains("DeviceAdmin", ignoreCase = true)) return false
-        if (!DeviceAdmin.isActive(this)) return false
-        if (System.currentTimeMillis() < Prefs.allowDeviceAdminScreenUntil(this)) return false
+    private fun maybeGuardSettingsScreen(event: AccessibilityEvent, pkg: String): Boolean {
+        if (!isSettingsPackage(pkg)) return false
+        if (!Prefs.isFilterOn(this) && !DeviceAdmin.isActive(this)) return false
+        if (Prefs.settingsGuardWindowRemainingMs(this) > 0) return false
         val root = rootInActiveWindow ?: return false
         if (root.packageName?.toString() != pkg) return false
-        if (!windowTextContains(root, "מסנן")) return false
+        val texts = collectWindowTexts(root, limit = 120)
+        if (!isProtectedSettingsScreen(pkg, event.className?.toString(), texts)) return false
 
         val now = System.currentTimeMillis()
-        if (now - lastAdminGuardAt < 5000) return true
-        lastAdminGuardAt = now
+        if (now - lastSettingsGuardAt < 5000) return true
+        lastSettingsGuardAt = now
         performGlobalAction(GLOBAL_ACTION_HOME)
-        val intent = Intent(this, BlockedSiteActivity::class.java).apply {
-            addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                    Intent.FLAG_ACTIVITY_SINGLE_TOP
-            )
-            putExtra("blocked_domain", "הגנת ההסרה פעילה")
-        }
-        try { startActivity(intent) } catch (e: Exception) { }
+        showBlockedPage(
+            "הגדרות אלו מוגנות",
+            "הגדרות אלו מוגנות",
+            "שינוי הגדרות הסינון וההגנה אפשרי רק למנהל המכשיר, " +
+                "אחרי התחברות כמנהל באפליקציית מסנן."
+        )
         return true
     }
 
-    private fun windowTextContains(root: AccessibilityNodeInfo, needle: String): Boolean {
-        var found = false
+    private var lastSearchBlockKey: String? = null
+    private var lastSearchBlockAt = 0L
+
+    /**
+     * Block sexual search terms. DNS cannot see search words inside HTTPS,
+     * so the query is read from the address bar URL parameters and from the
+     * visible search field on search-engine pages.
+     */
+    private fun maybeBlockSearchWords(
+        root: AccessibilityNodeInfo,
+        urlText: String?
+    ): Boolean {
+        val blockExplicit = Prefs.blockSearchWords(this)
+        val blockVisual = Prefs.blockVisualWords(this)
+        if (!blockExplicit && !blockVisual) return false
+
+        val queries = mutableListOf<String>()
+        extractSearchQuery(urlText)?.let { queries.add(it) }
+        val domain = extractDomainFromAddressBar(urlText)
+        if (domain != null && isSearchEngineDomain(domain)) {
+            collectEditableTexts(root).forEach { queries.add(it) }
+        }
+        if (queries.isEmpty()) return false
+
+        val visual = isVisualSearchUrl(urlText) ||
+            collectSelectedTexts(root).any { isVisualTabLabel(it) }
+        val explicitWords = if (blockExplicit) SearchWords.explicit(this) else emptyList()
+        val ambiguousWords = if (blockVisual) SearchWords.ambiguous(this) else emptyList()
+
+        for (query in queries) {
+            when (evaluateSearch(
+                query, visual, explicitWords, ambiguousWords,
+                blockExplicit, blockVisual
+            )) {
+                SearchDecision.EXPLICIT_WORD -> {
+                    if (!searchBlockCooldown("explicit:$query")) {
+                        performGlobalAction(GLOBAL_ACTION_BACK)
+                        showBlockedPage(
+                            query,
+                            "חיפוש זה חסום",
+                            "מילות החיפוש נחסמו על ידי הגדרות הסינון של מנהל המכשיר."
+                        )
+                    }
+                    return true
+                }
+                SearchDecision.VISUAL_AMBIGUOUS -> {
+                    if (!searchBlockCooldown("visual:$query")) {
+                        performGlobalAction(GLOBAL_ACTION_BACK)
+                        showBlockedPage(
+                            query,
+                            "תמונות וסרטונים חסומים לחיפוש זה",
+                            "חיפוש רגיל מותר, אבל תוצאות תמונות וסרטונים " +
+                                "לחיפוש זה נחסמו על ידי מנהל המכשיר."
+                        )
+                    }
+                    return true
+                }
+                SearchDecision.ALLOWED -> { /* keep checking other candidates */ }
+            }
+        }
+        return false
+    }
+
+    private fun searchBlockCooldown(key: String): Boolean {
+        val now = System.currentTimeMillis()
+        if (key == lastSearchBlockKey && now - lastSearchBlockAt < 5000) return true
+        lastSearchBlockKey = key
+        lastSearchBlockAt = now
+        return false
+    }
+
+    private fun isSearchEngineDomain(domain: String): Boolean {
+        val d = domain.lowercase()
+        return d.contains("google.") || d.endsWith("bing.com") ||
+            d.endsWith("duckduckgo.com") || d.contains("yandex.") ||
+            d.contains("yahoo.") || d.endsWith("youtube.com") ||
+            d.endsWith("ecosia.org") || d.endsWith("brave.com") ||
+            d.endsWith("startpage.com") || d.endsWith("mojeek.com")
+    }
+
+    private fun collectWindowTexts(
+        root: AccessibilityNodeInfo,
+        limit: Int
+    ): List<String> {
+        val out = mutableListOf<String>()
         fun walk(node: AccessibilityNodeInfo?, depth: Int) {
-            if (node == null || found || depth > 10) return
-            val t = node.text?.toString() ?: node.contentDescription?.toString()
-            if (t != null && t.contains(needle)) { found = true; return }
+            if (node == null || out.size >= limit || depth > 12) return
+            val t = node.text?.toString()?.trim()
+                ?: node.contentDescription?.toString()?.trim()
+            if (!t.isNullOrEmpty()) out.add(t)
             for (i in 0 until node.childCount) walk(node.getChild(i), depth + 1)
         }
         walk(root, 0)
-        return found
+        return out
+    }
+
+    private fun collectEditableTexts(root: AccessibilityNodeInfo): List<String> {
+        val out = mutableListOf<String>()
+        fun walk(node: AccessibilityNodeInfo?, depth: Int) {
+            if (node == null || out.size >= 6 || depth > 12) return
+            if (node.isEditable) {
+                val t = node.text?.toString()?.trim()
+                if (!t.isNullOrEmpty()) out.add(t)
+            }
+            for (i in 0 until node.childCount) walk(node.getChild(i), depth + 1)
+        }
+        walk(root, 0)
+        return out
+    }
+
+    private fun collectSelectedTexts(root: AccessibilityNodeInfo): List<String> {
+        val out = mutableListOf<String>()
+        fun walk(node: AccessibilityNodeInfo?, depth: Int) {
+            if (node == null || out.size >= 20 || depth > 12) return
+            if (node.isSelected) {
+                val t = node.text?.toString()?.trim()
+                    ?: node.contentDescription?.toString()?.trim()
+                if (!t.isNullOrEmpty()) out.add(t)
+            }
+            for (i in 0 until node.childCount) walk(node.getChild(i), depth + 1)
+        }
+        walk(root, 0)
+        return out
     }
 
     /** Fallback: an editable field near the top of the window containing a domain. */

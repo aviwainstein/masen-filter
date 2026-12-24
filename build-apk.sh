@@ -19,7 +19,7 @@ echo "== aapt2 compile/link =="
   --manifest app/src/main/AndroidManifest.xml \
   -A app/src/main/assets \
   --java "$OUT/gen" \
-  --version-code 9 --version-name 1.7 --min-sdk-version 26 --target-sdk-version 34 \
+  --version-code 10 --version-name 1.8 --min-sdk-version 26 --target-sdk-version 34 \
   "$OUT/res.zip"
 
 echo "== kotlinc =="

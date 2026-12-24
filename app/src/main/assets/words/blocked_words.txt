@@ -1,0 +1,149 @@
+# Explicit sexual search terms. One term or phrase per line.
+# Matching is whole-word after normalization (see Guard.kt).
+# Hebrew
+פורנו
+פורנוגרפיה
+סקס
+סרטי סקס
+סרט סקס
+אתרי סקס
+יחסי מין
+זיון
+לזיין
+מזדיין
+מזדיינת
+זין
+בולבול
+ציצים
+עירום
+ערום
+ערומה
+חשפנית
+חשפן
+זונה
+זנות
+נערות ליווי
+נערת ליווי
+אוננות
+לאונן
+מציצה
+מין אוראלי
+אנאלי
+פטיש
+בדסמ
+אורגיה
+שלישייה מינית
+אירוטיקה
+אירוטי
+חזה חשוף
+תמונות עירום
+סרטי זימה
+זימה
+# English
+porn
+pornography
+porno
+xxx
+sex
+sex video
+sex videos
+nude
+nudes
+naked
+hentai
+milf
+blowjob
+handjob
+anal
+oral sex
+masturbation
+orgasm
+erotic
+erotica
+fetish
+bdsm
+escort girls
+prostitute
+hooker
+stripper
+camgirl
+onlyfans
+brazzers
+xvideos
+pornhub
+redtube
+xnxx
+rule34
+nsfw
+boobs
+tits
+pussy
+cock
+dick pic
+dick pics
+cum
+creampie
+threesome
+gangbang
+incest
+hardcore
+softcore
+playboy
+penthouse
+# Arabic
+جنس
+سكس
+بورن
+إباحي
+اباحية
+أفلام جنسية
+مقاطع جنسية
+عاري
+عارية
+عري
+نيك
+شرموطة
+قحبة
+دعارة
+# Russian
+порно
+секс
+эротика
+голые
+голая
+обнажённая
+обнаженная
+проститутка
+минет
+мастурбация
+хентай
+# French
+porno
+pornographie
+sexe
+nue
+nu intégral
+érotique
+prostituée
+striptease
+masturbation
+# Spanish
+porno
+pornografía
+sexo
+desnuda
+desnudo
+erótico
+prostituta
+masturbación
+tetas
+# German
+porno
+pornografie
+sex
+nackt
+nackte
+erotik
+prostituierte
+masturbation
+titten

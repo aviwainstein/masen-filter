@@ -75,6 +75,10 @@ class MainActivity : Activity() {
 
     private fun openSystemScreen(intent: Intent) {
         expectingSystemScreen = true
+        // If the admin opened this system screen, keep the settings-guard
+        // allow-window open so the guard does not block the admin's own
+        // legitimate change. Non-admin taps do not open the window.
+        if (AdminSession.loggedIn) Prefs.openSettingsGuardWindow(this)
         startActivity(intent)
     }
 
@@ -159,12 +163,14 @@ class MainActivity : Activity() {
             renderChangeAdmin()
             renderRecoveryManagement()
             renderUninstallProtection()
+            renderSettingsGuard()
         } else {
             renderLogin()
         }
 
         renderUpdates()
         renderSafeSearch()
+        renderSearchWordFilter()
         renderCategories()
         renderDomainList("blacklist", "רשימה שחורה אישית",
             "אתרים שייחסמו תמיד, גם אם אינם בקטגוריה חסומה. לדוגמה: example.com")
@@ -203,6 +209,7 @@ class MainActivity : Activity() {
                     else -> {
                         Prefs.createAdmin(this@MainActivity, u, p)
                         AdminSession.loggedIn = true
+                        Prefs.openSettingsGuardWindow(this@MainActivity)
                         val recovery = Prefs.createRecoveryCode(this@MainActivity)
                         render()
                         showRecoveryCodeDialog(recovery, firstTime = true)
@@ -225,6 +232,7 @@ class MainActivity : Activity() {
             setOnClickListener {
                 if (Prefs.verifyAdmin(this@MainActivity, user.text.toString().trim(), pass.text.toString())) {
                     AdminSession.loggedIn = true
+                    Prefs.openSettingsGuardWindow(this@MainActivity)
                     Toast.makeText(this@MainActivity, "התחברת כמנהל", Toast.LENGTH_SHORT).show()
                     render()
                 } else {
@@ -284,6 +292,7 @@ class MainActivity : Activity() {
                         is Prefs.RecoveryResult.Success -> {
                             showRecoveryForm = false
                             AdminSession.loggedIn = true
+                            Prefs.openSettingsGuardWindow(this@MainActivity)
                             render()
                             showRecoveryCodeDialog(result.newRecoveryCode, firstTime = false)
                         }
@@ -433,8 +442,8 @@ class MainActivity : Activity() {
         ))
         root.addView(label(
             "כשההגנה פעילה, אנדרואיד לא מאפשר להסיר את מסנן עד שמבטלים אותה. " +
-                "בכנות: מי שמחזיק בטלפון עדיין יכול לבטל את ההגנה מהגדרות המערכת " +
-                "(שירות הנגישות, אם מופעל, חוסם את מסך הביטול), ואיפוס יצרן עוקף אותה לגמרי. " +
+                "בכנות: שומר ההגדרות (שירות הנגישות) חוסם את מסכי הביטול בהגדרות המכשיר, " +
+                "אבל הזיהוי תלוי ביצרן ובגרסת ההגדרות, ומצב בטוח ואיפוס יצרן עוקפים אותה לגמרי. " +
                 "כי האפליקציה מחוץ לחנות, ייתכן שתידרש אישור \"הגדרות מוגבלות\" ו־Play Protect עלול להתריע."
         ))
         if (!active) {
@@ -496,6 +505,129 @@ class MainActivity : Activity() {
             openSystemScreen(DeviceAdmin.enableIntent(this))
         } catch (e: Exception) {
             Toast.makeText(this, "פתיחת מסך הגנת ההסרה נכשלה: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun renderSettingsGuard() {
+        root.addView(title("שומר הגדרות המכשיר"))
+        val remainingMs = Prefs.settingsGuardWindowRemainingMs(this)
+        root.addView(label(
+            "כשהסינון או הגנת ההסרה פעילים, שירות הנגישות חוסם מסכי הגדרות שבהם אפשר " +
+                "לבטל את ההגנות: פרטי האפליקציה (הסרה/כיבוי כוח/מחיקת נתונים), VPN, " +
+                "שירות הנגישות, גישה לנתוני שימוש, ביטול הגנת הסרה, אופטימיזציית סוללה, " +
+                "DNS פרטי והתקנה ממקורות לא ידועים. ניווט רגיל בהגדרות לא נחסם. " +
+                "אחרי התחברות כמנהל נפתח חלון של $SETTINGS_GUARD_WINDOW_MINUTES דקות שבו " +
+                "אפשר לשנות הגדרות מוגנות."
+        ))
+        root.addView(label(
+            if (remainingMs > 0) {
+                val minutes = (remainingMs + 59_999) / 60_000
+                "חלון ההגדרות פתוח כרגע: נשארו כ־$minutes דקות ✅"
+            } else {
+                "חלון ההגדרות סגור כרגע — מסכי הגדרות מוגנים ייחסמו ⛔"
+            }
+        ))
+        root.addView(Button(this).apply {
+            text = "פתח חלון הגדרות ($SETTINGS_GUARD_WINDOW_MINUTES דקות)"
+            setOnClickListener {
+                if (!AdminSession.loggedIn) { toastAdminRequired(); render(); return@setOnClickListener }
+                Prefs.openSettingsGuardWindow(this@MainActivity)
+                Toast.makeText(
+                    this@MainActivity,
+                    "חלון ההגדרות נפתח ל־$SETTINGS_GUARD_WINDOW_MINUTES דקות",
+                    Toast.LENGTH_LONG
+                ).show()
+                render()
+            }
+        })
+        root.addView(label(
+            "בכנות: הזיהוי תלוי ביצרן ובגרסת ההגדרות, מצב בטוח ואיפוס יצרן עוקפים את השומר, " +
+                "וכיבוי שירות הנגישות עצמו מההגדרות הוא נקודת התורפה שהשומר מנסה לכסות — " +
+                "לכן חשוב ששירות הנגישות יישאר מופעל."
+        ))
+    }
+
+    private fun renderSearchWordFilter() {
+        root.addView(title("חסימת מילות חיפוש"))
+        root.addView(label(
+            "מילים מיניות מפורשות בעברית, אנגלית, ערבית, רוסית, צרפתית, ספרדית וגרמנית " +
+                "ייחסמו בחיפוש בדפדפן ולא יביאו תוצאות. מילים דו־משמעיות (למשל בגד ים, מסאז', " +
+                "דוגמנית) מותרות בחיפוש רגיל, אבל מעבר לתמונות או סרטונים איתן ייחסם. " +
+                "זה עובד דרך שירות הנגישות, כי סינון DNS לא רואה את מילות החיפוש בתוך HTTPS — " +
+                "לכן חשוב ששירות הנגישות יישאר מופעל."
+        ))
+        root.addView(Switch(this).apply {
+            text = "חסימת מילים מיניות בחיפוש"
+            textSize = 17f
+            isChecked = Prefs.blockSearchWords(this@MainActivity)
+            isEnabled = localEditable()
+            setPadding(0, 14, 0, 14)
+            setOnCheckedChangeListener { _, checked ->
+                if (!AdminSession.loggedIn) { toastAdminRequired(); render(); return@setOnCheckedChangeListener }
+                Prefs.setBlockSearchWords(this@MainActivity, checked)
+            }
+        })
+        root.addView(Switch(this).apply {
+            text = "חסימת תמונות/סרטונים למילים דו־משמעיות"
+            textSize = 17f
+            isChecked = Prefs.blockVisualWords(this@MainActivity)
+            isEnabled = localEditable()
+            setPadding(0, 14, 0, 14)
+            setOnCheckedChangeListener { _, checked ->
+                if (!AdminSession.loggedIn) { toastAdminRequired(); render(); return@setOnCheckedChangeListener }
+                Prefs.setBlockVisualWords(this@MainActivity, checked)
+            }
+        })
+        renderCustomWordList(
+            visual = false,
+            heading = "מילים חסומות נוספות (אישי)",
+            explanation = "מילים או ביטויים שייחסמו תמיד בחיפוש, בנוסף לרשימה המובנית."
+        )
+        renderCustomWordList(
+            visual = true,
+            heading = "מילים דו־משמעיות נוספות (אישי)",
+            explanation = "מילים שייחסמו רק בתמונות/סרטונים, בנוסף לרשימה המובנית."
+        )
+    }
+
+    private fun renderCustomWordList(visual: Boolean, heading: String, explanation: String) {
+        root.addView(title(heading, 18f))
+        root.addView(label(explanation))
+        val words = (if (visual) Prefs.customVisualWords(this)
+            else Prefs.customBlockedWords(this)).sorted()
+        if (words.isEmpty()) root.addView(label("(הרשימה האישית ריקה)"))
+        for (w in words) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            row.addView(TextView(this).apply {
+                text = w; textSize = 16f
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            if (localEditable()) {
+                row.addView(Button(this).apply {
+                    text = "מחק"
+                    setOnClickListener {
+                        Prefs.removeCustomWord(this@MainActivity, visual, w)
+                        render()
+                    }
+                })
+            }
+            root.addView(row)
+        }
+        if (localEditable()) {
+            val input = EditText(this).apply { hint = "הוסף מילה או ביטוי" }
+            root.addView(input)
+            root.addView(Button(this).apply {
+                text = "הוסף לרשימה"
+                setOnClickListener {
+                    val w = input.text.toString().trim()
+                    if (w.isEmpty()) {
+                        Toast.makeText(this@MainActivity, "הזן מילה", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Prefs.addCustomWord(this@MainActivity, visual, w)
+                        render()
+                    }
+                }
+            })
         }
     }
 
@@ -815,9 +947,10 @@ class MainActivity : Activity() {
         val a11yOk = isAccessibilityEnabled()
         root.addView(label("שירות נגישות לדף חסימה מעוצב בדפדפן: " + if (a11yOk) "מופעל ✅" else "כבוי ⛔"))
         root.addView(label(
-            "עם שירות הנגישות, כניסה לאתר חסום בדפדפן תציג דף \"המכשיר שלך מסונן — אתר זה חסום\". " +
+            "עם שירות הנגישות, כניסה לאתר חסום בדפדפן תציג דף \"המכשיר שלך מסונן — אתר זה חסום\", " +
+                "מילות חיפוש מיניות ייחסמו, ומסכי הגדרות שמבטלים את ההגנות ייחסמו. " +
                 "בלעדיו, אתר HTTPS חסום יציג שגיאת דפדפן רגילה (כי תוכן HTTPS מוצפן). " +
-                "השירות קורא רק את שורת הכתובת, לא את תוכן העמודים. " +
+                "השירות קורא את שורת הכתובת, שדה החיפוש ומסכי ההגדרות, לא את תוכן העמודים. " +
                 "אם האפשרות אפורה, אשר קודם \"הגדרות מוגבלות\" בפרטי האפליקציה (שלוש נקודות ← אפשר הגדרות מוגבלות)."
         ))
         if (!a11yOk) {

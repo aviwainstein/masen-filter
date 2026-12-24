@@ -1,0 +1,84 @@
+# Ambiguous terms: allowed in regular search, blocked on image/video
+# results. One term or phrase per line.
+# Hebrew
+בגד ים
+בגדי ים
+ביקיני
+חוף
+מסאז
+עיסוי
+דוגמנית
+דוגמניות
+הלבשה תחתונה
+תחתונים
+חזייה
+חזיה
+שמלת מיני
+ריקוד בטן
+רקדנית בטן
+בגד גוף
+ליאוטרד
+גרביונים
+שיזוף
+מיטת שיזוף
+מעודדות
+צירלידר
+סקסי
+חשוף
+חשופה
+# English
+bikini
+beach
+swimsuit
+swimwear
+massage
+model
+models
+lingerie
+underwear
+bra
+panties
+miniskirt
+belly dance
+cheerleader
+leotard
+stockings
+nude art
+body paint
+yoga pants
+sexy
+cleavage
+thong
+topless
+hot girls
+# Arabic
+بيكيني
+شاطئ
+مساج
+عارضة أزياء
+ملابس داخلية
+# Russian
+бикини
+пляж
+массаж
+модель
+нижнее бельё
+нижнее белье
+# French
+bikini
+plage
+massage
+mannequin
+lingerie
+# Spanish
+bikini
+playa
+masaje
+modelo
+lencería
+# German
+bikini
+strand
+massage
+model
+unterwäsche

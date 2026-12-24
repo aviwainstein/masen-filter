@@ -1,8 +1,8 @@
 {
-  "versionCode": 9,
-  "versionName": "1.7",
-  "apkUrl": "https://github.com/aviwainstein/masen-filter/releases/download/v1.7/masen-filter-v1.7.apk",
-  "sha256": "e12f4fbbb48fa638165c7162c34428582a08176ac7fa6bf419a1db5d37d5b76a",
-  "notes": "מעבר לחתימת Release אישית (Avi Wainstein). מי שמותקנת אצלו גרסה קודמת צריך להסיר אותה ולהתקין את 1.7 התקנה נקייה פעם אחת; מגרסה זו העדכונים יעבדו כרגיל.",
+  "versionCode": 10,
+  "versionName": "1.8",
+  "apkUrl": "https://github.com/aviwainstein/masen-filter/releases/download/v1.8/masen-filter-v1.8.apk",
+  "sha256": "f8122de146c961d8f906822b18dccefe91c1736a9a0dd507bd1f813039be599f",
+  "notes": "שומר הגדרות: חסימת מסכי הגדרות שמבטלים את ההגנות. חסימת מילות חיפוש מיניות בכל שפה, וחסימת תמונות/סרטונים למילים דו־משמעיות.",
   "security": false
 }

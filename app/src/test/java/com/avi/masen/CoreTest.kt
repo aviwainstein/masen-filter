@@ -210,6 +210,166 @@ class CoreTest {
         assertTrue(isUpdateCheckDue(1_000_000L + day, 1_000_000L))
     }
 
+    @Test fun settingsGuardDetection() {
+        val settings = "com.android.settings"
+        // App info for Masen with uninstall/force-stop: protected.
+        assertTrue(isProtectedSettingsScreen(
+            settings,
+            "com.android.settings.applications.InstalledAppDetails",
+            listOf("מסנן", "הסר התקנה", "כיבוי כוח", "אחסון")
+        ))
+        // Device Admin deactivation for Masen: protected.
+        assertTrue(isProtectedSettingsScreen(
+            settings,
+            "com.android.settings.DeviceAdminAdd",
+            listOf("מסנן — הגנת הסרה", "בטל")
+        ))
+        // Accessibility screen naming Masen: protected.
+        assertTrue(isProtectedSettingsScreen(
+            settings,
+            "com.android.settings.accessibility.AccessibilitySettings",
+            listOf("נגישות", "מסנן", "מופעל")
+        ))
+        // VPN screen naming Masen: protected.
+        assertTrue(isProtectedSettingsScreen(
+            settings,
+            "com.android.settings.vpn2.VpnSettings",
+            listOf("VPN", "מסנן", "מחובר")
+        ))
+        // Usage access naming Masen: protected.
+        assertTrue(isProtectedSettingsScreen(
+            settings,
+            "com.android.settings.applications.UsageAccessSettings",
+            listOf("גישה לנתוני שימוש", "מסנן")
+        ))
+        // Battery optimization naming Masen: protected.
+        assertTrue(isProtectedSettingsScreen(
+            settings,
+            "com.android.settings.fuelgauge.BatterySaverSettings",
+            listOf("אופטימיזציית סוללה", "מסנן")
+        ))
+        // Private DNS dedicated screen: protected even without app name.
+        assertTrue(isProtectedSettingsScreen(
+            settings,
+            "com.android.settings.network.PrivateDnsSettings",
+            listOf("DNS פרטי", "כבוי", "אוטומטי")
+        ))
+        // MIUI autostart naming Masen: protected.
+        assertTrue(isProtectedSettingsScreen(
+            "com.miui.securitycenter",
+            "com.miui.permcenter.autostart.AutoStartManagementActivity",
+            listOf("הפעלה אוטומטית", "מסנן")
+        ))
+        // Negatives: normal settings navigation stays open.
+        assertFalse(isProtectedSettingsScreen(
+            settings,
+            "com.android.settings.wifi.WifiSettings",
+            listOf("Wi-Fi", "מחובר לרשת הביתית")
+        ))
+        assertFalse(isProtectedSettingsScreen(
+            settings,
+            "com.android.settings.display.DisplaySettings",
+            listOf("תצוגה", "בהירות")
+        ))
+        // Another app's info screen is not ours to guard.
+        assertFalse(isProtectedSettingsScreen(
+            settings,
+            "com.android.settings.applications.InstalledAppDetails",
+            listOf("WhatsApp", "הסר התקנה", "כיבוי כוח")
+        ))
+        // Network list merely mentioning Private DNS entry: not blocked.
+        assertFalse(isProtectedSettingsScreen(
+            settings,
+            "com.android.settings.network.NetworkDashboardFragment",
+            listOf("רשת ואינטרנט", "DNS פרטי", "כבוי")
+        ))
+        // Non-settings packages never match.
+        assertFalse(isProtectedSettingsScreen(
+            "com.android.chrome",
+            "org.chromium.chrome.browser.ChromeTabbedActivity",
+            listOf("מסנן", "הסר התקנה")
+        ))
+    }
+
+    @Test fun searchQueryExtraction() {
+        assertEquals("פורנו", extractSearchQuery(
+            "https://www.google.com/search?q=%D7%A4%D7%95%D7%A8%D7%A0%D7%95"))
+        assertEquals("bikini beach", extractSearchQuery(
+            "google.com/search?q=bikini+beach&tbm=isch"))
+        assertEquals("test query", extractSearchQuery(
+            "https://www.bing.com/search?q=test+query"))
+        assertEquals("hello", extractSearchQuery(
+            "https://duckduckgo.com/?q=hello&ia=images"))
+        assertEquals("video term", extractSearchQuery(
+            "https://www.youtube.com/results?search_query=video+term"))
+        assertEquals("מילות חיפוש", extractSearchQuery("מילות חיפוש"))
+        assertNull(extractSearchQuery("https://www.google.com/"))
+        assertNull(extractSearchQuery("example.com"))
+        assertNull(extractSearchQuery(""))
+        assertNull(extractSearchQuery(null))
+    }
+
+    @Test fun visualTabDetection() {
+        assertTrue(isVisualSearchUrl("google.com/search?q=x&tbm=isch"))
+        assertTrue(isVisualSearchUrl("google.com/search?q=x&tbm=vid"))
+        assertTrue(isVisualSearchUrl("google.com/search?q=x&udm=2"))
+        assertTrue(isVisualSearchUrl("google.com/search?q=x&udm=7"))
+        assertTrue(isVisualSearchUrl("duckduckgo.com/?q=x&ia=images"))
+        assertTrue(isVisualSearchUrl("duckduckgo.com/?q=x&ia=videos"))
+        assertTrue(isVisualSearchUrl("bing.com/images/search?q=x"))
+        assertTrue(isVisualSearchUrl("bing.com/videos/search?q=x"))
+        assertFalse(isVisualSearchUrl("google.com/search?q=x"))
+        assertFalse(isVisualSearchUrl("google.com/search?q=images"))
+        assertFalse(isVisualSearchUrl(null))
+        assertTrue(isVisualTabLabel("תמונות"))
+        assertTrue(isVisualTabLabel("סרטונים"))
+        assertTrue(isVisualTabLabel("Images"))
+        assertFalse(isVisualTabLabel("הכול"))
+        assertFalse(isVisualTabLabel("חדשות"))
+    }
+
+    @Test fun wordMatchingBoundariesAndNormalization() {
+        val explicit = listOf("sex", "פורנו", "סרטי סקס", "جنس", "porn")
+        assertTrue(queryMatchesWords("sex video", explicit))
+        assertTrue(queryMatchesWords("SEX", explicit))
+        assertFalse(queryMatchesWords("Sussex travel", explicit))
+        assertFalse(queryMatchesWords("sextant navigation", explicit))
+        assertTrue(queryMatchesWords("הפורנו", explicit)) // Hebrew prefix
+        assertTrue(queryMatchesWords("לפורנו", explicit))
+        assertTrue(queryMatchesWords("סרטי סקס חדשים", explicit))
+        assertTrue(queryMatchesWords("p0rn", explicit)) // leetspeak
+        // Arabic with diacritics / letter variants normalizes.
+        assertTrue(queryMatchesWords("جِنْس", explicit))
+        // Hebrew final-letter normalization.
+        assertTrue(queryMatchesWords("סרטי סקס", listOf("סרטי סקס")))
+        assertFalse(queryMatchesWords("חדשות היום", explicit))
+        assertFalse(queryMatchesWords("", explicit))
+    }
+
+    @Test fun searchDecisionLogic() {
+        val explicit = listOf("פורנו", "porn")
+        val ambiguous = listOf("בגד ים", "bikini", "מסאז")
+        // Explicit blocked everywhere.
+        assertEquals(SearchDecision.EXPLICIT_WORD, evaluateSearch(
+            "פורנו", false, explicit, ambiguous, true, true))
+        assertEquals(SearchDecision.EXPLICIT_WORD, evaluateSearch(
+            "porn", true, explicit, ambiguous, true, true))
+        // Ambiguous allowed in regular search, blocked on images/videos.
+        assertEquals(SearchDecision.ALLOWED, evaluateSearch(
+            "בגד ים לילדים", false, explicit, ambiguous, true, true))
+        assertEquals(SearchDecision.VISUAL_AMBIGUOUS, evaluateSearch(
+            "בגד ים", true, explicit, ambiguous, true, true))
+        assertEquals(SearchDecision.VISUAL_AMBIGUOUS, evaluateSearch(
+            "bikini", true, explicit, ambiguous, true, true))
+        // Switches off means allowed.
+        assertEquals(SearchDecision.ALLOWED, evaluateSearch(
+            "פורנו", false, explicit, ambiguous, false, true))
+        assertEquals(SearchDecision.ALLOWED, evaluateSearch(
+            "bikini", true, explicit, ambiguous, true, false))
+        assertEquals(SearchDecision.ALLOWED, evaluateSearch(
+            null, true, explicit, ambiguous, true, true))
+    }
+
     @Test fun extractDomainFromAddressBar() {
         assertEquals("example.com", extractDomainFromAddressBar("https://www.example.com/page"))
         assertEquals("sub.example.co.il", extractDomainFromAddressBar("sub.example.co.il/path"))

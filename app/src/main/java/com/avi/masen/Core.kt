@@ -171,6 +171,52 @@ object Prefs {
     fun setAllowDeviceAdminScreen(ctx: Context, untilMs: Long) =
         sp(ctx).edit().putLong("allow_device_admin_until", untilMs).apply()
 
+    // ---------- Settings guard allow-window ----------
+    // After a successful admin login (or when the admin opens a system
+    // screen from the app) the settings guard stands down for a few minutes
+    // so the admin can legitimately change protected settings. Reuses the
+    // Device Admin allow-window key so both guards share one window.
+    fun settingsGuardAllowUntil(ctx: Context) = allowDeviceAdminScreenUntil(ctx)
+
+    fun openSettingsGuardWindow(ctx: Context, minutes: Long = SETTINGS_GUARD_WINDOW_MINUTES) {
+        setAllowDeviceAdminScreen(ctx, System.currentTimeMillis() + minutes * 60 * 1000L)
+    }
+
+    /** Milliseconds left in the admin settings window, 0 if closed. */
+    fun settingsGuardWindowRemainingMs(ctx: Context): Long =
+        maxOf(0L, settingsGuardAllowUntil(ctx) - System.currentTimeMillis())
+
+    // ---------- Search-word filtering ----------
+    fun blockSearchWords(ctx: Context) = sp(ctx).getBoolean("block_search_words", true)
+    fun setBlockSearchWords(ctx: Context, on: Boolean) =
+        sp(ctx).edit().putBoolean("block_search_words", on).apply()
+
+    fun blockVisualWords(ctx: Context) = sp(ctx).getBoolean("block_visual_words", true)
+    fun setBlockVisualWords(ctx: Context, on: Boolean) =
+        sp(ctx).edit().putBoolean("block_visual_words", on).apply()
+
+    fun customBlockedWords(ctx: Context): Set<String> =
+        sp(ctx).getStringSet("custom_blocked_words", emptySet()) ?: emptySet()
+
+    fun customVisualWords(ctx: Context): Set<String> =
+        sp(ctx).getStringSet("custom_visual_words", emptySet()) ?: emptySet()
+
+    fun addCustomWord(ctx: Context, visual: Boolean, word: String) {
+        val key = if (visual) "custom_visual_words" else "custom_blocked_words"
+        val cur = (if (visual) customVisualWords(ctx) else customBlockedWords(ctx))
+            .toMutableSet()
+        cur.add(word.trim())
+        sp(ctx).edit().putStringSet(key, cur).apply()
+    }
+
+    fun removeCustomWord(ctx: Context, visual: Boolean, word: String) {
+        val key = if (visual) "custom_visual_words" else "custom_blocked_words"
+        val cur = (if (visual) customVisualWords(ctx) else customBlockedWords(ctx))
+            .toMutableSet()
+        cur.remove(word)
+        sp(ctx).edit().putStringSet(key, cur).apply()
+    }
+
     fun lastFallNotificationAt(ctx: Context) = sp(ctx).getLong("last_fall_notif", 0L)
     fun setLastFallNotificationAt(ctx: Context, atMs: Long) =
         sp(ctx).edit().putLong("last_fall_notif", atMs).apply()
@@ -200,6 +246,9 @@ object Prefs {
 object AdminSession {
     @Volatile var loggedIn: Boolean = false
 }
+
+/** Minutes the settings guard stands down after admin login. */
+const val SETTINGS_GUARD_WINDOW_MINUTES = 5L
 
 const val RECOVERY_MAX_ATTEMPTS = 5
 const val RECOVERY_LOCK_MS = 15 * 60 * 1000L
