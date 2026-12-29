@@ -180,6 +180,8 @@ class BrowserBlockService : AccessibilityService() {
     }
 
     private var lastSettingsGuardAt = 0L
+    private var lastGuardScanKey: String? = null
+    private var lastGuardScanAt = 0L
 
     /**
      * If a protected system-settings screen is showing while filtering or
@@ -190,9 +192,20 @@ class BrowserBlockService : AccessibilityService() {
      * Returns true if the event was handled here.
      */
     private fun maybeGuardSettingsScreen(event: AccessibilityEvent, pkg: String): Boolean {
+        // Never scan the launcher/app drawer (v1.8 flicker bug).
+        if (isLauncherPackage(pkg)) return false
         if (!isSettingsPackage(pkg)) return false
         if (!Prefs.isFilterOn(this) && !DeviceAdmin.isActive(this)) return false
         if (Prefs.settingsGuardWindowRemainingMs(this) > 0) return false
+        // Throttle content-change scans to once a second per screen;
+        // window-state changes (a new screen) are scanned immediately.
+        val scanKey = pkg + "/" + (event.className?.toString() ?: "")
+        val scanNow = System.currentTimeMillis()
+        if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            scanKey == lastGuardScanKey && scanNow - lastGuardScanAt < 1000
+        ) return false
+        lastGuardScanKey = scanKey
+        lastGuardScanAt = scanNow
         val root = rootInActiveWindow ?: return false
         if (root.packageName?.toString() != pkg) return false
         val texts = collectWindowTexts(root, limit = 120)

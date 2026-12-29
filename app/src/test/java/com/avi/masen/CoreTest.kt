@@ -289,6 +289,21 @@ class CoreTest {
             "org.chromium.chrome.browser.ChromeTabbedActivity",
             listOf("מסנן", "הסר התקנה")
         ))
+        // v1.9: the MIUI app drawer lists the "מסנן" label next to other
+        // apps; it is a launcher, never a protected settings screen.
+        assertFalse(isProtectedSettingsScreen(
+            "com.miui.home",
+            "com.miui.home.launcher.Launcher",
+            listOf("מסנן", "VPN", "נגישות", "אחסון", "הסר התקנה")
+        ))
+        assertFalse(isSettingsPackage("com.miui.home"))
+        assertTrue(isLauncherPackage("com.miui.home"))
+        assertTrue(isLauncherPackage("com.google.android.apps.nexuslauncher"))
+        // Other MIUI/Xiaomi system apps are not settings by prefix alone.
+        assertFalse(isSettingsPackage("com.miui.gallery"))
+        assertFalse(isSettingsPackage("com.xiaomi.market"))
+        // Real MIUI security screens stay guarded.
+        assertTrue(isSettingsPackage("com.miui.securitycenter"))
     }
 
     @Test fun searchQueryExtraction() {

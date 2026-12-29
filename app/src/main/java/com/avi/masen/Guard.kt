@@ -25,23 +25,44 @@ import java.text.Normalizer
 // Settings guard
 // ---------------------------------------------------------------------------
 
+// Explicit settings/security packages only. A broad com.miui./com.xiaomi.
+// prefix also matched the MIUI launcher, so scrolling the app drawer was
+// scanned as a settings screen and the block page flashed (v1.8 bug).
 private val SETTINGS_PACKAGES = setOf(
     "com.android.settings",
+    "com.android.settings.intelligence",
     "com.miui.securitycenter",
-    "com.miui.home",
+    "com.miui.packageinstaller",
+    "com.miui.powerkeeper",
     "com.samsung.android.settings",
     "com.android.permissioncontroller",
     "com.google.android.permissioncontroller",
     "com.android.packageinstaller",
-    "com.google.android.packageinstaller",
-    "com.miui.packageinstaller"
+    "com.google.android.packageinstaller"
 )
 
+// Launchers are never settings screens: the app drawer merely lists app
+// labels (including "מסנן"), which must not trigger the guard.
+private val LAUNCHER_PACKAGES = setOf(
+    "com.miui.home",
+    "com.android.launcher",
+    "com.android.launcher2",
+    "com.android.launcher3",
+    "com.google.android.apps.nexuslauncher",
+    "com.sec.android.app.launcher",
+    "com.huawei.android.launcher",
+    "com.oppo.launcher",
+    "com.oneplus.launcher",
+    "com.teslacoilsw.launcher",
+    "ch.deletescape.lawnchair.plah",
+    "app.lawnchair"
+)
+
+fun isLauncherPackage(pkg: String): Boolean =
+    pkg in LAUNCHER_PACKAGES || pkg.startsWith("com.android.launcher")
+
 fun isSettingsPackage(pkg: String): Boolean =
-    pkg in SETTINGS_PACKAGES ||
-        pkg.startsWith("com.miui.") ||
-        pkg.startsWith("com.xiaomi.") ||
-        pkg == "com.android.settings.intelligence"
+    !isLauncherPackage(pkg) && pkg in SETTINGS_PACKAGES
 
 private fun normScreenText(texts: List<String>): String =
     texts.joinToString(" \n ").lowercase()

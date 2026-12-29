@@ -1,8 +1,1 @@
-{
-  "versionCode": 10,
-  "versionName": "1.8",
-  "apkUrl": "https://github.com/aviwainstein/masen-filter/releases/download/v1.8/masen-filter-v1.8.apk",
-  "sha256": "f8122de146c961d8f906822b18dccefe91c1736a9a0dd507bd1f813039be599f",
-  "notes": "שומר הגדרות: חסימת מסכי הגדרות שמבטלים את ההגנות. חסימת מילות חיפוש מיניות בכל שפה, וחסימת תמונות/סרטונים למילים דו־משמעיות.",
-  "security": false
-}
+{"apkUrl":"https://github.com/aviwainstein/masen-filter/releases/download/v1.9/masen-filter-v1.9.apk","notes":"תיקון הבהוב במגירת האפליקציות: שומר ההגדרות כבר לא סורק את הלאונצ'ר ולא פותח מסך חסימה בזמן גלילה במגירה. ההגנה על מסכי הגדרות אמיתיים נשארת.","security":false,"sha256":"5519627789e1565724b8a3629da1629e327ba0d384090cdd7a3c441daab0caf4","versionCode":11,"versionName":"1.9"}
