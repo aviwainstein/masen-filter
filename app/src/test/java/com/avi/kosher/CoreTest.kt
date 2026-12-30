@@ -1,4 +1,4 @@
-package com.avi.masen
+package com.avi.kosher
 
 import org.junit.Assert.*
 import org.junit.Test
@@ -149,7 +149,7 @@ class CoreTest {
             {
               "versionCode": 9,
               "versionName": "1.7",
-              "apkUrl": "https://example.com/masen.apk",
+              "apkUrl": "https://example.com/kosher.apk",
               "sha256": "$sha",
               "notes": "תיקון אבטחה",
               "minSupportedVersionCode": 8,
@@ -212,41 +212,41 @@ class CoreTest {
 
     @Test fun settingsGuardDetection() {
         val settings = "com.android.settings"
-        // App info for Masen with uninstall/force-stop: protected.
+        // App info for Kosher with uninstall/force-stop: protected.
         assertTrue(isProtectedSettingsScreen(
             settings,
             "com.android.settings.applications.InstalledAppDetails",
-            listOf("מסנן", "הסר התקנה", "כיבוי כוח", "אחסון")
+            listOf("Kosher", "הסר התקנה", "כיבוי כוח", "אחסון")
         ))
-        // Device Admin deactivation for Masen: protected.
+        // Device Admin deactivation for Kosher: protected.
         assertTrue(isProtectedSettingsScreen(
             settings,
             "com.android.settings.DeviceAdminAdd",
-            listOf("מסנן — הגנת הסרה", "בטל")
+            listOf("Kosher — הגנת הסרה", "בטל")
         ))
-        // Accessibility screen naming Masen: protected.
+        // Accessibility screen naming Kosher: protected.
         assertTrue(isProtectedSettingsScreen(
             settings,
             "com.android.settings.accessibility.AccessibilitySettings",
-            listOf("נגישות", "מסנן", "מופעל")
+            listOf("נגישות", "Kosher", "מופעל")
         ))
-        // VPN screen naming Masen: protected.
+        // VPN screen naming Kosher: protected.
         assertTrue(isProtectedSettingsScreen(
             settings,
             "com.android.settings.vpn2.VpnSettings",
-            listOf("VPN", "מסנן", "מחובר")
+            listOf("VPN", "Kosher", "מחובר")
         ))
-        // Usage access naming Masen: protected.
+        // Usage access naming Kosher: protected.
         assertTrue(isProtectedSettingsScreen(
             settings,
             "com.android.settings.applications.UsageAccessSettings",
-            listOf("גישה לנתוני שימוש", "מסנן")
+            listOf("גישה לנתוני שימוש", "Kosher")
         ))
-        // Battery optimization naming Masen: protected.
+        // Battery optimization naming Kosher: protected.
         assertTrue(isProtectedSettingsScreen(
             settings,
             "com.android.settings.fuelgauge.BatterySaverSettings",
-            listOf("אופטימיזציית סוללה", "מסנן")
+            listOf("אופטימיזציית סוללה", "Kosher")
         ))
         // Private DNS dedicated screen: protected even without app name.
         assertTrue(isProtectedSettingsScreen(
@@ -254,11 +254,11 @@ class CoreTest {
             "com.android.settings.network.PrivateDnsSettings",
             listOf("DNS פרטי", "כבוי", "אוטומטי")
         ))
-        // MIUI autostart naming Masen: protected.
+        // MIUI autostart naming Kosher: protected.
         assertTrue(isProtectedSettingsScreen(
             "com.miui.securitycenter",
             "com.miui.permcenter.autostart.AutoStartManagementActivity",
-            listOf("הפעלה אוטומטית", "מסנן")
+            listOf("הפעלה אוטומטית", "Kosher")
         ))
         // Negatives: normal settings navigation stays open.
         assertFalse(isProtectedSettingsScreen(
@@ -287,14 +287,14 @@ class CoreTest {
         assertFalse(isProtectedSettingsScreen(
             "com.android.chrome",
             "org.chromium.chrome.browser.ChromeTabbedActivity",
-            listOf("מסנן", "הסר התקנה")
+            listOf("Kosher", "הסר התקנה")
         ))
-        // v1.9: the MIUI app drawer lists the "מסנן" label next to other
+        // v1.9: the MIUI app drawer lists the "Kosher" label next to other
         // apps; it is a launcher, never a protected settings screen.
         assertFalse(isProtectedSettingsScreen(
             "com.miui.home",
             "com.miui.home.launcher.Launcher",
-            listOf("מסנן", "VPN", "נגישות", "אחסון", "הסר התקנה")
+            listOf("Kosher", "VPN", "נגישות", "אחסון", "הסר התקנה")
         ))
         assertFalse(isSettingsPackage("com.miui.home"))
         assertTrue(isLauncherPackage("com.miui.home"))

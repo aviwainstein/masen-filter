@@ -1,4 +1,4 @@
-package com.avi.masen
+package com.avi.kosher
 
 import android.accessibilityservice.AccessibilityService
 import android.app.Activity
@@ -33,11 +33,11 @@ fun blockedLayout(
         )
     }
     layout.addView(ImageView(activity).apply {
-        setImageResource(R.drawable.logo_masen)
+        setImageResource(R.drawable.logo_kosher)
         layoutParams = LinearLayout.LayoutParams(360, 360)
     })
     layout.addView(TextView(activity).apply {
-        text = "המכשיר שלך מסונן"
+        text = "המכשיר שלך כשר"
         textSize = 30f
         gravity = Gravity.CENTER
         setTextColor(Color.WHITE)
@@ -130,7 +130,7 @@ class BrowserBlockService : AccessibilityService() {
         event ?: return
         val pkg = event.packageName?.toString() ?: return
         if (pkg == packageName) return
-        // Guard system-settings screens that can disable Masen's
+        // Guard system-settings screens that can disable Kosher's
         // protections (app info, VPN, accessibility, usage access, Device
         // Admin, battery, Private DNS, install-unknown-apps).
         if (maybeGuardSettingsScreen(event, pkg)) return
@@ -219,7 +219,7 @@ class BrowserBlockService : AccessibilityService() {
             "הגדרות אלו מוגנות",
             "הגדרות אלו מוגנות",
             "שינוי הגדרות הסינון וההגנה אפשרי רק למנהל המכשיר, " +
-                "אחרי התחברות כמנהל באפליקציית מסנן."
+                "אחרי התחברות כמנהל באפליקציית Kosher."
         )
         return true
     }

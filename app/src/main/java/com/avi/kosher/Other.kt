@@ -1,4 +1,4 @@
-package com.avi.masen
+package com.avi.kosher
 
 import android.app.Activity
 import android.content.BroadcastReceiver

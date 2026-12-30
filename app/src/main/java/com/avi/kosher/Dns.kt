@@ -1,4 +1,4 @@
-package com.avi.masen
+package com.avi.kosher
 
 /** Minimal DNS + IPv4/IPv6 UDP packet helpers for the local DNS filter. */
 object Dns {

@@ -19,7 +19,7 @@ echo "== aapt2 compile/link =="
   --manifest app/src/main/AndroidManifest.xml \
   -A app/src/main/assets \
   --java "$OUT/gen" \
-  --version-code 11 --version-name 1.9 --min-sdk-version 26 --target-sdk-version 34 \
+  --version-code 12 --version-name 2.0 --min-sdk-version 26 --target-sdk-version 34 \
   "$OUT/res.zip"
 
 echo "== kotlinc =="
@@ -27,17 +27,17 @@ tools/kotlinc/bin/kotlinc \
   -classpath "$ANDROID_JAR" \
   -jvm-target 17 \
   -d "$OUT/classes.jar" \
-  app/src/main/java/com/avi/masen/*.kt \
-  "$OUT/gen/com/avi/masen/R.java"
+  app/src/main/java/com/avi/kosher/*.kt \
+  "$OUT/gen/com/avi/kosher/R.java"
 
 echo "== unit tests =="
 tools/kotlinc/bin/kotlinc \
   -classpath "$ANDROID_JAR:$OUT/classes.jar:tools/junit.jar:tools/hamcrest.jar:tools/kotlinc/lib/kotlin-stdlib.jar" \
   -jvm-target 17 \
   -d "$OUT/test-classes" \
-  app/src/test/java/com/avi/masen/CoreTest.kt
+  app/src/test/java/com/avi/kosher/CoreTest.kt
 java -cp "$OUT/test-classes:$OUT/classes.jar:tools/junit.jar:tools/hamcrest.jar:tools/kotlinc/lib/kotlin-stdlib.jar" \
-  org.junit.runner.JUnitCore com.avi.masen.CoreTest
+  org.junit.runner.JUnitCore com.avi.kosher.CoreTest
 
 echo "== d8 =="
 mkdir -p "$OUT/dex"
@@ -49,11 +49,11 @@ cp "$OUT/app-unsigned.apk" "$OUT/app-with-dex.apk"
 (cd "$OUT/dex" && zip -q "$OUT/app-with-dex.apk" classes.dex)
 "$BT/zipalign" -f 4 "$OUT/app-with-dex.apk" "$OUT/app-aligned.apk"
 
-# Release signing ONLY (CN=Avi Wainstein). Password: env MASEN_RELEASE_KEYSTORE_PASS
+# Release signing ONLY (CN=Avi Wainstein). Password: env KOSHER_RELEASE_KEYSTORE_PASS
 # or local tools/release-keystore.pass (never committed). The keystore itself is never committed.
-KS_PASS="${MASEN_RELEASE_KEYSTORE_PASS:-}"
+KS_PASS="${KOSHER_RELEASE_KEYSTORE_PASS:-}"
 if [ -z "$KS_PASS" ] && [ -f "$PWD/tools/release-keystore.pass" ]; then KS_PASS="$(cat "$PWD/tools/release-keystore.pass")"; fi
-if [ -z "$KS_PASS" ]; then echo "Set MASEN_RELEASE_KEYSTORE_PASS or create tools/release-keystore.pass" >&2; exit 1; fi
+if [ -z "$KS_PASS" ]; then echo "Set KOSHER_RELEASE_KEYSTORE_PASS or create tools/release-keystore.pass" >&2; exit 1; fi
 if [ ! -f "$PWD/tools/release.keystore" ]; then
   echo "Missing tools/release.keystore — refusing to sign with any other key." >&2; exit 1
 fi

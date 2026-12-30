@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<string name="app_name">מסנן</string>
-<string name="accessibility_service_label">מסנן — דף חסימה בדפדפן</string>
+<string name="app_name">Kosher</string>
+<string name="accessibility_service_label">Kosher — דף חסימה בדפדפן</string>
 <string name="accessibility_description">מזהה כתובת אתר חסום בשורת הכתובת של הדפדפן ומציג דף חסימה. לא קורא תוכן עמודים ולא שולח מידע.</string>
-<string name="device_admin_description">מונע הסרה של אפליקציית מסנן בלי לבטל קודם את הגנת ההסרה. לא מוחק נתונים ולא משנה סיסמאות.</string>
+<string name="device_admin_description">מונע הסרה של אפליקציית Kosher בלי לבטל קודם את הגנת ההסרה. לא מוחק נתונים ולא משנה סיסמאות.</string>
 </resources>

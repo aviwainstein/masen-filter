@@ -1,4 +1,4 @@
-# עדכון גרסה של מסנן — איך מפרסמים
+# עדכון גרסה של Kosher — איך מפרסמים
 
 האפליקציה בודקת פעם ביום (וגם בפתיחה, אם עבר יום מהבדיקה האחרונה) קובץ
 `update.json` בכתובת HTTPS, ומציעה למשתמש להתקין גרסה חדשה אם יש כזו.
@@ -8,7 +8,7 @@
 כתובת ברירת המחדל בקוד:
 
 ```
-https://raw.githubusercontent.com/aviwainstein/masen-filter/main/update.json
+https://raw.githubusercontent.com/aviwainstein/kosher-filter/main/update.json
 ```
 
 המנגנון יתחיל לעבוד רק אחרי שהקובץ יפורסם בכתובת הזו (או בכתובת אחרת
@@ -19,7 +19,7 @@ https://raw.githubusercontent.com/aviwainstein/masen-filter/main/update.json
 
 1. תקן את הקוד והעלה `versionCode` (מספר שלם גדול מהקודם) ו־`versionName`
    גם ב־`app/build.gradle` וגם ב־`build-apk.sh`.
-2. בנה: `./build-apk.sh` — **חובה באותו מפתח חתימה** (`tools/release.keystore (CN=Avi Wainstein, alias masen)`).
+2. בנה: `./build-apk.sh` — **חובה באותו מפתח חתימה** (`tools/release.keystore (CN=Avi Wainstein, alias masen — שם פנימי בתוך ה־keystore, לא שונה)`).
    אנדרואיד מסרב לעדכן אפליקציה בגרסה שחתומה במפתח אחר.
 3. חשב את טביעת האצבע של קובץ ה־APK:
 
@@ -28,14 +28,14 @@ https://raw.githubusercontent.com/aviwainstein/masen-filter/main/update.json
    ```
 
 4. העלה את ה־APK לאירוח HTTPS ציבורי, למשל GitHub Release בריפו
-   `aviwainstein/masen-filter`.
+   `aviwainstein/kosher-filter`.
 5. עדכן את `update.json` בשורש הריפו (ענף `main`):
 
    ```json
    {
-     "versionCode": 10,
-     "versionName": "1.8",
-     "apkUrl": "https://github.com/aviwainstein/masen-filter/releases/download/v1.8/masen-filter-v1.8.apk",
+     "versionCode": 12,
+     "versionName": "2.0",
+     "apkUrl": "https://github.com/aviwainstein/kosher-filter/releases/download/v2.0/kosher-filter-v2.0.apk",
      "sha256": "הטביעה מהשלב הקודם, 64 תווי hex",
      "notes": "תיקון חולשת אבטחה בספריית X. מומלץ לעדכן.",
      "minSupportedVersionCode": 8,

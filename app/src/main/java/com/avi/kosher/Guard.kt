@@ -1,4 +1,4 @@
-package com.avi.masen
+package com.avi.kosher
 
 import android.content.Context
 import java.net.URLDecoder
@@ -8,7 +8,7 @@ import java.text.Normalizer
  * Settings guard + search-word filtering logic (pure functions, unit tested).
  *
  * Settings guard: the accessibility service watches system-settings screens
- * and blocks the ones that can disable Masen's protections (app info with
+ * and blocks the ones that can disable Kosher's protections (app info with
  * uninstall/force-stop, VPN, accessibility service, usage access, Device
  * Admin, battery optimization, Private DNS, install-unknown-apps) while
  * filtering or uninstall protection is active. An admin who just logged in
@@ -42,7 +42,7 @@ private val SETTINGS_PACKAGES = setOf(
 )
 
 // Launchers are never settings screens: the app drawer merely lists app
-// labels (including "מסנן"), which must not trigger the guard.
+// labels (including "Kosher"), which must not trigger the guard.
 private val LAUNCHER_PACKAGES = setOf(
     "com.miui.home",
     "com.android.launcher",
@@ -67,15 +67,14 @@ fun isSettingsPackage(pkg: String): Boolean =
 private fun normScreenText(texts: List<String>): String =
     texts.joinToString(" \n ").lowercase()
 
-private fun mentionsMasen(joined: String): Boolean =
-    joined.contains("מסנן") || joined.contains("com.avi.masen") ||
-        joined.contains("masen")
+private fun mentionsKosher(joined: String): Boolean =
+    joined.contains("kosher") || joined.contains("com.avi.kosher")
 
 private fun containsAny(haystack: String, needles: List<String>): Boolean =
     needles.any { haystack.contains(it) }
 
 /**
- * True if this settings screen can be used to disable Masen's protections.
+ * True if this settings screen can be used to disable Kosher's protections.
  * Deliberately narrow: normal settings navigation (Wi-Fi, display, other
  * apps) must not be blocked. [className] is the window/activity class,
  * [texts] are the visible texts on screen.
@@ -84,12 +83,12 @@ fun isProtectedSettingsScreen(pkg: String, className: String?, texts: List<Strin
     if (!isSettingsPackage(pkg)) return false
     val cls = (className ?: "").lowercase()
     val joined = normScreenText(texts)
-    val app = mentionsMasen(joined)
+    val app = mentionsKosher(joined)
 
     // Device Admin deactivation for our app.
     if (cls.contains("deviceadmin") && app) return true
 
-    // App info / installed-app details for Masen (uninstall, force stop,
+    // App info / installed-app details for Kosher (uninstall, force stop,
     // clear data, disable).
     if (app && containsAny(
             cls,
@@ -107,7 +106,7 @@ fun isProtectedSettingsScreen(pkg: String, className: String?, texts: List<Strin
         )
     ) return true
 
-    // Generic danger actions on a screen that names Masen.
+    // Generic danger actions on a screen that names Kosher.
     if (app && containsAny(
             joined,
             listOf(
@@ -118,17 +117,17 @@ fun isProtectedSettingsScreen(pkg: String, className: String?, texts: List<Strin
         )
     ) return true
 
-    // VPN settings naming Masen (disconnect / forget the filter VPN).
+    // VPN settings naming Kosher (disconnect / forget the filter VPN).
     if (app && (cls.contains("vpn") || joined.contains("vpn"))) return true
     if (cls.contains("vpnsettings") && app) return true
 
-    // Accessibility screens naming Masen (turning our service off kills the
+    // Accessibility screens naming Kosher (turning our service off kills the
     // guard itself, so this is the critical one to cover).
     if (app && (cls.contains("accessibility") ||
             containsAny(joined, listOf("נגישות", "accessibility")))
     ) return true
 
-    // Usage access for Masen.
+    // Usage access for Kosher.
     if (app && (cls.contains("usageaccess") || cls.contains("appops") ||
             containsAny(
                 joined,
@@ -136,7 +135,7 @@ fun isProtectedSettingsScreen(pkg: String, className: String?, texts: List<Strin
             ))
     ) return true
 
-    // Battery optimization / autostart for Masen.
+    // Battery optimization / autostart for Kosher.
     if (app && (containsAny(
             cls,
             listOf("battery", "fuelgauge", "autostart", "powerkeeper")
@@ -150,7 +149,7 @@ fun isProtectedSettingsScreen(pkg: String, className: String?, texts: List<Strin
         ))
     ) return true
 
-    // Install unknown apps permission for Masen.
+    // Install unknown apps permission for Kosher.
     if (app && (containsAny(
             cls,
             listOf("unknownsource", "externalsource", "manageunknown")
@@ -163,7 +162,7 @@ fun isProtectedSettingsScreen(pkg: String, className: String?, texts: List<Strin
         ))
     ) return true
 
-    // Overlay permission for Masen.
+    // Overlay permission for Kosher.
     if (app && (containsAny(cls, listOf("manageoverlay", "appoverlay")) ||
             containsAny(
                 joined,

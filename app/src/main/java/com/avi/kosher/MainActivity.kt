@@ -1,4 +1,4 @@
-package com.avi.masen
+package com.avi.kosher
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -95,14 +95,14 @@ class MainActivity : Activity() {
     private fun render() {
         root.removeAllViews()
         root.addView(ImageView(this).apply {
-            setImageResource(R.drawable.logo_masen)
+            setImageResource(R.drawable.logo_kosher)
             layoutParams = LinearLayout.LayoutParams(240, 240).apply {
                 gravity = android.view.Gravity.CENTER_HORIZONTAL
                 topMargin = 12
             }
-            contentDescription = "לוגו מסנן"
+            contentDescription = "לוגו Kosher"
         })
-        root.addView(title("מסנן תוכן", 28f))
+        root.addView(title("Kosher — סינון תוכן", 28f))
 
         if (!Prefs.adminExists(this)) {
             renderCreateAdmin()
@@ -441,7 +441,7 @@ class MainActivity : Activity() {
             "הגנת הסרה: " + if (active) "פעילה ✅" else "כבויה ⛔"
         ))
         root.addView(label(
-            "כשההגנה פעילה, אנדרואיד לא מאפשר להסיר את מסנן עד שמבטלים אותה. " +
+            "כשההגנה פעילה, אנדרואיד לא מאפשר להסיר את Kosher עד שמבטלים אותה. " +
                 "בכנות: שומר ההגדרות (שירות הנגישות) חוסם את מסכי הביטול בהגדרות המכשיר, " +
                 "אבל הזיהוי תלוי ביצרן ובגרסת ההגדרות, ומצב בטוח ואיפוס יצרן עוקפים אותה לגמרי. " +
                 "כי האפליקציה מחוץ לחנות, ייתכן שתידרש אישור \"הגדרות מוגבלות\" ו־Play Protect עלול להתריע."
@@ -480,7 +480,7 @@ class MainActivity : Activity() {
                     if (!AdminSession.loggedIn) { toastAdminRequired(); render(); return@setOnClickListener }
                     AlertDialog.Builder(this@MainActivity)
                         .setTitle("כיבוי הגנת הסרה")
-                        .setMessage("אחרי הכיבוי יהיה אפשר להסיר את מסנן מהמכשיר. להמשיך?")
+                        .setMessage("אחרי הכיבוי יהיה אפשר להסיר את Kosher מהמכשיר. להמשיך?")
                         .setPositiveButton("כבה הגנה") { _, _ ->
                             try {
                                 DeviceAdmin.disable(this@MainActivity)
@@ -742,7 +742,7 @@ class MainActivity : Activity() {
                 if (manifest.security) "עדכון אבטחה זמין 🔒" else "גרסה חדשה זמינה"
             )
             .setMessage(
-                "גרסה ${manifest.versionName} של מסנן מוכנה להתקנה." +
+                "גרסה ${manifest.versionName} של Kosher מוכנה להתקנה." +
                     (if (manifest.notes.isNotBlank()) "\n\n${manifest.notes}" else "") +
                     (if (urgent) "\n\n⚠️ הגרסה המותקנת ישנה מהמינימום הנתמך." else "") +
                     "\n\nהקובץ יורד ב־HTTPS ויאומת בטביעת SHA-256, וההתקנה תתבצע " +
@@ -759,7 +759,7 @@ class MainActivity : Activity() {
             AlertDialog.Builder(this)
                 .setTitle("נדרש אישור התקנה")
                 .setMessage(
-                    "כדי להתקין עדכון, אנדרואיד דורש לאשר למסנן להתקין אפליקציות. " +
+                    "כדי להתקין עדכון, אנדרואיד דורש לאשר ל־Kosher להתקין אפליקציות. " +
                         "אשר במסך הבא וחזור לכאן ללחוץ שוב על \"הורד והתקן עדכון\"."
                 )
                 .setPositiveButton("פתח הגדרות") { _, _ ->
@@ -947,7 +947,7 @@ class MainActivity : Activity() {
         val a11yOk = isAccessibilityEnabled()
         root.addView(label("שירות נגישות לדף חסימה מעוצב בדפדפן: " + if (a11yOk) "מופעל ✅" else "כבוי ⛔"))
         root.addView(label(
-            "עם שירות הנגישות, כניסה לאתר חסום בדפדפן תציג דף \"המכשיר שלך מסונן — אתר זה חסום\", " +
+            "עם שירות הנגישות, כניסה לאתר חסום בדפדפן תציג דף \"המכשיר שלך כשר — אתר זה חסום\", " +
                 "מילות חיפוש מיניות ייחסמו, ומסכי הגדרות שמבטלים את ההגנות ייחסמו. " +
                 "בלעדיו, אתר HTTPS חסום יציג שגיאת דפדפן רגילה (כי תוכן HTTPS מוצפן). " +
                 "השירות קורא את שורת הכתובת, שדה החיפוש ומסכי ההגדרות, לא את תוכן העמודים. " +
@@ -989,8 +989,8 @@ class MainActivity : Activity() {
         }
         if (BatteryExemption.isXiaomiFamily()) {
             root.addView(label(
-                "במכשירי שיאומי מומלץ גם לאפשר למסנן \"הפעלה אוטומטית\" ולקבוע לו חיסכון סוללה \"ללא הגבלה\" " +
-                    "(הגדרות ← אפליקציות ← מסנן), אחרת הסינון עלול להיעצר ברקע."
+                "במכשירי שיאומי מומלץ גם לאפשר ל־Kosher \"הפעלה אוטומטית\" ולקבוע לו חיסכון סוללה \"ללא הגבלה\" " +
+                    "(הגדרות ← אפליקציות ← Kosher), אחרת הסינון עלול להיעצר ברקע."
             ))
             root.addView(Button(this).apply {
                 text = "פתח הגדרות הפעלה אוטומטית (שיאומי)"

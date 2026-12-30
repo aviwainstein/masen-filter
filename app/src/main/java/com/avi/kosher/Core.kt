@@ -1,4 +1,4 @@
-package com.avi.masen
+package com.avi.kosher
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -23,7 +23,7 @@ object Categories {
 
 object Prefs {
     private fun sp(ctx: Context): SharedPreferences =
-        ctx.getSharedPreferences("masen", Context.MODE_PRIVATE)
+        ctx.getSharedPreferences("kosher", Context.MODE_PRIVATE)
 
     fun isFilterOn(ctx: Context) = sp(ctx).getBoolean("filter_on", false)
     fun setFilterOn(ctx: Context, on: Boolean) = sp(ctx).edit().putBoolean("filter_on", on).apply()

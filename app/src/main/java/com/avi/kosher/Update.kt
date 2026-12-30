@@ -1,4 +1,4 @@
-package com.avi.masen
+package com.avi.kosher
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -42,7 +42,7 @@ object UpdateConfig {
      * can point the app at a different HTTPS URL from the admin UI.
      */
     const val UPDATE_MANIFEST_URL =
-        "https://raw.githubusercontent.com/aviwainstein/masen-filter/main/update.json"
+        "https://raw.githubusercontent.com/aviwainstein/kosher-filter/main/update.json"
 
     const val CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
 }
@@ -154,7 +154,7 @@ object Updater {
     fun canInstallPackages(ctx: Context): Boolean =
         ctx.packageManager.canRequestPackageInstalls()
 
-    /** System screen where the user grants "install unknown apps" to מסנן. */
+    /** System screen where the user grants "install unknown apps" to Kosher. */
     fun unknownSourcesIntent(ctx: Context): Intent =
         Intent(
             Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -173,7 +173,7 @@ object Updater {
             conn.instanceFollowRedirects = false
             conn.connectTimeout = 15_000
             conn.readTimeout = 30_000
-            conn.setRequestProperty("User-Agent", "MasenFilter-Android")
+            conn.setRequestProperty("User-Agent", "KosherFilter-Android")
             val code = conn.responseCode
             if (code in 301..308) {
                 val location = conn.getHeaderField("Location")
@@ -226,7 +226,7 @@ object Updater {
     fun downloadAndVerify(ctx: Context, manifest: UpdateManifest): File {
         if (!isHttpsUrl(manifest.apkUrl)) throw IllegalArgumentException("כתובת ה־APK אינה HTTPS")
         val dir = File(ctx.cacheDir, "updates").apply { mkdirs() }
-        val file = File(dir, "masen-update-${manifest.versionCode}.apk")
+        val file = File(dir, "kosher-update-${manifest.versionCode}.apk")
         val conn = openHttps(manifest.apkUrl)
         if (conn.responseCode != HttpURLConnection.HTTP_OK) {
             val code = conn.responseCode
@@ -272,7 +272,7 @@ object Updater {
         val sessionId = installer.createSession(params)
         installer.openSession(sessionId).use { session ->
             FileInputStream(file).use { input ->
-                session.openWrite("masen-update.apk", 0, file.length()).use { output ->
+                session.openWrite("kosher-update.apk", 0, file.length()).use { output ->
                     input.copyTo(output)
                     session.fsync(output)
                 }
@@ -287,9 +287,9 @@ object Updater {
         }
     }
 
-    const val ACTION_INSTALL_STATUS = "com.avi.masen.UPDATE_INSTALL_STATUS"
+    const val ACTION_INSTALL_STATUS = "com.avi.kosher.UPDATE_INSTALL_STATUS"
 
-    private const val CHANNEL = "masen_updates"
+    private const val CHANNEL = "kosher_updates"
     private const val NOTIF_ID = 3
 
     /** Notify once per new version (security updates always notify). */
@@ -302,7 +302,7 @@ object Updater {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
             NotificationChannel(CHANNEL, "עדכוני אפליקציה", NotificationManager.IMPORTANCE_HIGH)
-                .apply { description = "התראה כשיש גרסה חדשה של מסנן" }
+                .apply { description = "התראה כשיש גרסה חדשה של Kosher" }
         )
         val openApp = PendingIntent.getActivity(
             ctx, 3,
@@ -313,9 +313,9 @@ object Updater {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val title = if (manifest.security) {
-            "עדכון אבטחה זמין למסנן 🔒"
+            "עדכון אבטחה זמין ל־Kosher 🔒"
         } else {
-            "גרסה חדשה של מסנן זמינה"
+            "גרסה חדשה של Kosher זמינה"
         }
         val text = "גרסה ${manifest.versionName} מוכנה להתקנה." +
             if (manifest.notes.isNotBlank()) " ${manifest.notes}" else ""
@@ -323,7 +323,7 @@ object Updater {
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(
-                "$text\nפתח את מסנן כדי להוריד ולהתקין. ההתקנה תמיד באישורך."
+                "$text\nפתח את Kosher כדי להוריד ולהתקין. ההתקנה תמיד באישורך."
             ))
             .setSmallIcon(R.drawable.ic_stat_filter)
             .setContentIntent(openApp)
@@ -384,7 +384,7 @@ class UpdateInstallReceiver : BroadcastReceiver() {
             }
             PackageInstaller.STATUS_SUCCESS -> {
                 android.widget.Toast.makeText(
-                    context, "מסנן עודכן בהצלחה ✅", android.widget.Toast.LENGTH_LONG
+                    context, "Kosher עודכנה בהצלחה ✅", android.widget.Toast.LENGTH_LONG
                 ).show()
             }
             else -> {

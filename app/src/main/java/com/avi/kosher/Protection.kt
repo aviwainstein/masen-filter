@@ -1,4 +1,4 @@
-package com.avi.masen
+package com.avi.kosher
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -21,7 +21,7 @@ import android.widget.Toast
  * can deactivate the admin in system settings, and a factory reset bypasses
  * it entirely.
  */
-class MasenDeviceAdminReceiver : DeviceAdminReceiver() {
+class KosherDeviceAdminReceiver : DeviceAdminReceiver() {
     override fun onEnabled(context: Context, intent: Intent) {
         Toast.makeText(context, "הגנת ההסרה הופעלה", Toast.LENGTH_SHORT).show()
     }
@@ -31,12 +31,12 @@ class MasenDeviceAdminReceiver : DeviceAdminReceiver() {
     }
 
     override fun onDisableRequested(context: Context, intent: Intent): CharSequence =
-        "ביטול הגנת ההסרה יאפשר להסיר את אפליקציית מסנן מהמכשיר. " +
+        "ביטול הגנת ההסרה יאפשר להסיר את אפליקציית Kosher מהמכשיר. " +
             "אם אינך מנהל המכשיר, אל תמשיך."
 }
 
 object DeviceAdmin {
-    fun component(ctx: Context) = ComponentName(ctx, MasenDeviceAdminReceiver::class.java)
+    fun component(ctx: Context) = ComponentName(ctx, KosherDeviceAdminReceiver::class.java)
 
     fun isActive(ctx: Context): Boolean {
         val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
@@ -49,7 +49,7 @@ object DeviceAdmin {
             putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, component(ctx))
             putExtra(
                 DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                "הגנת הסרה: לא יהיה אפשר להסיר את מסנן בלי לבטל קודם את ההגנה. " +
+                "הגנת הסרה: לא יהיה אפשר להסיר את Kosher בלי לבטל קודם את ההגנה. " +
                     "ודא ששמרת את קוד שחזור המנהל מחוץ לטלפון."
             )
         }
@@ -79,7 +79,7 @@ object BatteryExemption {
  * so a flapping service cannot spam notifications.
  */
 object FallAlert {
-    private const val CHANNEL = "masen_fall_alert"
+    private const val CHANNEL = "kosher_fall_alert"
     private const val NOTIF_ID = 2
     private const val COOLDOWN_MS = 30 * 60 * 1000L
 
@@ -105,7 +105,7 @@ object FallAlert {
             .setContentTitle("הסינון הופסק ⚠️")
             .setContentText(reason)
             .setStyle(Notification.BigTextStyle().bigText(
-                "$reason\nלחץ כדי לפתוח את מסנן ולהפעיל את הסינון מחדש."
+                "$reason\nלחץ כדי לפתוח את Kosher ולהפעיל את הסינון מחדש."
             ))
             .setSmallIcon(R.drawable.ic_stat_filter)
             .setContentIntent(openApp)

@@ -1,4 +1,4 @@
-package com.avi.masen
+package com.avi.kosher
 
 import android.app.AlarmManager
 import android.app.Notification
@@ -70,7 +70,7 @@ class FilterVpnService : VpnService() {
             PendingIntent.FLAG_IMMUTABLE
         )
         return Notification.Builder(this, CHANNEL)
-            .setContentTitle("מסנן תוכן פעיל")
+            .setContentTitle("Kosher — סינון תוכן פעיל")
             .setContentText("הסינון פועל ברקע")
             .setSmallIcon(R.drawable.ic_stat_filter)
             .setContentIntent(open)
@@ -93,7 +93,7 @@ class FilterVpnService : VpnService() {
     private fun startFilter() {
       try {
         val builder = Builder()
-            .setSession("מסנן תוכן")
+            .setSession("Kosher")
             .addAddress("10.0.0.2", 32)
             .addDnsServer("10.0.0.1")
             .addRoute("10.0.0.1", 32)
@@ -315,9 +315,9 @@ class FilterVpnService : VpnService() {
     companion object {
         /** True only while the TUN interface is actually established. */
         @Volatile var isRunning: Boolean = false
-        private const val CHANNEL = "masen_filter"
+        private const val CHANNEL = "kosher_filter"
         private const val NOTIF_ID = 1
-        const val ACTION_STOP = "com.avi.masen.STOP"
+        const val ACTION_STOP = "com.avi.kosher.STOP"
 
         fun start(ctx: Context) {
             val intent = Intent(ctx, FilterVpnService::class.java)
